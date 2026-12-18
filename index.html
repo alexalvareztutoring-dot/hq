@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HQ">
+<meta name="theme-color" content="#04100a">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<title>HQ</title>
+<style>html,body{margin:0;height:100%;background:#020a06;color:#8fe9b5;font:600 16px/1.5 system-ui,sans-serif}body{display:grid;place-content:center;justify-items:center;gap:22px;text-align:center}img{width:112px;height:112px;border-radius:27px;box-shadow:0 0 80px rgba(61,255,143,.45);animation:p 1.6s ease-in-out infinite alternate}p{margin:0;padding:0 36px;max-width:22em;min-height:3em}@keyframes p{to{box-shadow:0 0 120px rgba(61,255,143,.75)}}@media(prefers-reduced-motion:reduce){img{animation:none}}</style>
+</head><body><img src="icon.png" alt="HQ"><p id="m"></p>
+<script>
+/* An empty shell. The app and its data live behind a private key that only the phone holds. */
+(()=>{
+  const say=t=>{ const m=document.getElementById("m"); if(m) m.textContent=t; };
+  const get=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, put=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+  const ok=s=>/^AKfy[\w-]{40,120}\.[\w-]{40,64}$/.test(s||"");
+  /* a saved door always wins, so a link from someone else can't swap it */
+  let door=get("hq-door"); const h=location.hash.slice(1);
+  if(!ok(door)&&ok(h)){ door=h; put("hq-door",h); }
+  if(!ok(door)){ say("Open this page from your HQ app to connect it."); return; }
+  const i=door.indexOf("."), url="https://script.google.com/macros/s/"+door.slice(0,i)+"/exec", key=door.slice(i+1);
+  const call=b=>fetch(url,{method:"POST",body:JSON.stringify(Object.assign({action:"hqphone",key},b))}).then(r=>r.json()).then(j=>{ if(!j||j.error) throw Error(j&&j.error||"no answer"); return j; });
+  window.__hqCall=call; window.__hqSave=s=>put("hq-app",s);
+  /* runs inside the app: gives it the same google.script.run it already uses, then keeps the saved copy fresh */
+  const bridge=()=>{ const mk=(s,f)=>({ withSuccessHandler:x=>mk(x,f), withFailureHandler:x=>mk(s,x), hqGet:()=>go({do:"get"},s,f), hqOp:(k,op)=>go({do:"op",op},s,f) });
+    const go=(b,s,f)=>{ window.__hqCall(b).then(j=>{ s&&s(j); },e=>{ f&&f(e); }); };
+    window.google={script:{run:mk()}};
+    setTimeout(()=>window.__hqCall({do:"app"}).then(j=>window.__hqSave(j.html)).catch(()=>{}),6000); };
+  const head='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HQ"><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>HQ</title><style>html{background:#020a06}.room{-webkit-mask-image:-webkit-radial-gradient(white,black)}</style><script>('+bridge+')()<\/script>';
+  const show=html=>{ const d=html.replace("<head>",()=>"<head>"+head); document.open(); document.write(d); document.close(); };
+  const saved=get("hq-app"); if(saved&&saved.includes("<head>")){ show(saved); return; }
+  const slow=setTimeout(()=>say("Connecting to HQ\u2026"),1500);
+  const go=n=>call({do:"app"}).then(j=>{ clearTimeout(slow); put("hq-app",j.html); show(j.html); }).catch(e=>{ if(e.message==="bad key"){ clearTimeout(slow); say("HQ didn\u2019t accept this phone\u2019s key."); return; } say("Can\u2019t reach HQ. Trying again\u2026"); setTimeout(()=>go(n+1),Math.min(15000,2000*n)); });
+  go(1);
+})();
+</script></body></html>
