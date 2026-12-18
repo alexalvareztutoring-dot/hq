@@ -32,7 +32,7 @@
     setTimeout(()=>window.__hqCall({do:"app"}).then(j=>window.__hqSave(j.html)).catch(()=>{}),6000); };
   const head='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HQ"><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>HQ</title><script defer src="world.js?v=1"><\/script><style>html{background:#020a06}.room{-webkit-mask-image:-webkit-radial-gradient(white,black)}</style><script>('+bridge+')()<\/script>';
   const show=html=>{ const d=html.replace("<head>",()=>"<head>"+head); document.open(); document.write(d); document.close(); };
-  const saved=get("hq-app"); if(saved&&saved.includes("<head>")){ show(saved); return; }
+  const saved=get("hq-app"); if(saved&&saved.includes("<head>")){ /* wait for this page to finish, so the app fully replaces it */ const f=()=>setTimeout(()=>show(saved),0); document.readyState==="loading"?document.addEventListener("DOMContentLoaded",f):f(); return; }
   const slow=setTimeout(()=>say("Connecting to HQ\u2026"),1500);
   const go=n=>call({do:"app"}).then(j=>{ clearTimeout(slow); put("hq-app",j.html); show(j.html); }).catch(e=>{ if(e.message==="bad key"){ clearTimeout(slow); say("HQ didn\u2019t accept this phone\u2019s key."); return; } say("Can\u2019t reach HQ. Trying again\u2026"); setTimeout(()=>go(n+1),Math.min(15000,2000*n)); });
   go(1);
