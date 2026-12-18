@@ -30,7 +30,7 @@
     const go=(b,s,f)=>{ window.__hqCall(b).then(j=>{ s&&s(j); },e=>{ f&&f(e); }); };
     window.google={script:{run:mk()}};
     setTimeout(()=>window.__hqCall({do:"app"}).then(j=>window.__hqSave(j.html)).catch(()=>{}),6000); };
-  const head='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HQ"><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>HQ</title><style>html{background:#020a06}.room{-webkit-mask-image:-webkit-radial-gradient(white,black)}</style><script>('+bridge+')()<\/script>';
+  const head='<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HQ"><meta name="referrer" content="no-referrer"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><title>HQ</title><script defer src="world.js?v=1"><\/script><style>html{background:#020a06}.room{-webkit-mask-image:-webkit-radial-gradient(white,black)}</style><script>('+bridge+')()<\/script>';
   const show=html=>{ const d=html.replace("<head>",()=>"<head>"+head); document.open(); document.write(d); document.close(); };
   const saved=get("hq-app"); if(saved&&saved.includes("<head>")){ show(saved); return; }
   const slow=setTimeout(()=>say("Connecting to HQ\u2026"),1500);
